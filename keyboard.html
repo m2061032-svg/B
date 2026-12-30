@@ -40,6 +40,7 @@ body[data-fx="خط دور"] :is(.c,.ic),body[data-fx="بی‌رنگ"] :is(.c,.ic
 #p.full{background:var(--bgp)!important;color:var(--ink)!important;--key:inherit}#p.full .item{color:var(--ink)}#p.full .card{background:color-mix(in srgb,var(--bg) 80%,transparent)}
 .folder{padding:4px 6px!important;margin:4px 0!important}.folder>b{font-size:11px;padding:0 4px!important}.folder .g{gap:3px}.g .ic{min-height:50px!important;padding:3px 1px;gap:2px;font-size:9px;border-width:1px!important;box-shadow:none!important}.g .ic svg{width:19px!important;height:19px!important}body[data-ic] .g .ic svg{padding:2px}
 .c{padding:4px 3px;font-size:13px;box-shadow:none}.card{border-width:1px!important}.item{padding:9px 12px!important;font-size:14px!important}#p h2{font-size:17px}#p label{min-height:34px!important}
+body.ime nav,body.ime #sg{height:48px;min-height:48px!important;box-sizing:border-box;align-items:center}body.ime #kb{margin-top:auto}body.ime #sg .c{height:40px}
 </style></head><body>
 <textarea id="t" dir="auto" inputmode="none" placeholder="اینجا تایپ کنید"></textarea><div id="tr" hidden></div><nav id="nav"></nav><div id="p"></div><div id="sg"></div><div id="kb"></div><div id="pop"></div><div id="vars"></div>
 <script>
@@ -656,7 +657,7 @@ const open5=open;open=n=>{if(n==='ویرایش دکمه'&&!isNum(S.order)&&S.cus
 const change0=change;change=f=>{mine();change0(f)};const step0=step;step=(a,b)=>{if(a.length)mine();step0(a,b)};
 const go_=(o,own)=>{S.use[o]=own;const f=fam(o);if(f){S.pref[f]=o;if(!S.on.includes(f))S.on.push(f)}S.order=o;sel=null;sync();persist();draw();panel()};
 const run6=run;run=k=>{if(k?.a!=='lang')return run6(k);if(tab&&tab!=='ترجمه')open('');kb.style.display='';const cur=fam(isNum(S.order)?S.last||S.pref.fa:S.order),f=S.on[(S.on.indexOf(cur)+1)%S.on.length];if(!isNum(S.order))S.pref[cur]=S.order;S.order=S.pref[f];sel=null;shift=false;persist();draw();toast(FN[f])};
-views['چیدمان']=()=>{el('b',P,'سبک‌های اصلی (دست‌نخورده) · نسخه ۱۹');let g=grid(P,3);Object.keys(orders).forEach(n=>btn(g,n,()=>go_(n,false),S.order===n&&!S.use[n]));
+views['چیدمان']=()=>{el('b',P,'سبک‌های اصلی (دست‌نخورده) · نسخه ۲۰');let g=grid(P,3);Object.keys(orders).forEach(n=>btn(g,n,()=>go_(n,false),S.order===n&&!S.use[n]));
 el('b',P,'سبک من (ساخته‌شده با ویرایش دکمه)');const own=Object.keys(S.custom).filter(o=>orders[o]);if(!own.length)el('p',P,'هنوز چیزی نساخته‌اید.');
 own.forEach(o=>{const d=el('div',P,null,null,'clip');btn(d,'سبک من · '+o,()=>go_(o,true),S.order===o&&!!S.use[o]);btn(d,'✕',()=>{delete S.custom[o];delete S.use[o];persist();draw();panel()})});
 el('b',P,'شکل');g=grid(P,3);Object.keys(shapes).forEach(n=>btn(g,n,()=>{S.shape=n;persist();draw();panel()},S.shape===n))};
@@ -667,4 +668,10 @@ sync();persist();draw();
 const def0=def;def=o=>{const r=def0(o);if(isNum(o))r.forEach(row=>row.forEach(k=>{if(k.a==='shift'){k.a='more';k.t=o==='نمادهای بیشتر'?'۱۲۳':'بیشتر';k.w=1.7}else if(k.a==='num')k.t='ابپ'}));return r};
 const run7=run;run=k=>{const a=k?.a;if(a==='more'||(a==='num'&&isNum(S.order))){S.order=a==='num'?S.pref[fam(S.last||'')||S.on[0]]:S.order==='نمادهای بیشتر'?'اعداد و نمادها':'نمادهای بیشتر';sel=null;shift=false;persist();return draw()}return run7(k)};
 draw();
+/* نسخه ۲۰: بدون فضای خالی در کیبورد نصب‌شده */
+if(window.A){
+const share=()=>{const b=$('sg'),on=tab===''&&b.children.length>0;$('nav').style.display=on?'none':'';if(on){const x=el('button',b,'‹',()=>{b.style.display='none';$('nav').style.display=''},'c');x.style.cssText='min-width:40px';b.prepend?.(x);b.style.display=''}else if(tab==='')b.style.display='none'};
+const sug9=suggest;suggest=()=>{sug9();share()};
+const fx9=fx;fx=()=>{fx9();if(tab!=='')return;const unit={};hits.forEach(({k,i})=>unit[i]=Math.max(unit[i]||0,k.hh||1));const n=Object.keys(unit).length,units=Object.values(unit).reduce((a,c)=>a+c,0);if(!n)return;const gap=shapes[S.shape]?.gap??S.th.gap,base=(innerHeight-48-n*gap-(S.pad??4)-6)/units*Math.min(1,(S.hs||100)/100);hits.forEach(({b,k})=>b.style.height=Math.max(20,base*(k.hh||1))+'px')};
+draw();addEventListener('load',()=>draw());setTimeout(draw,300)}
 </script></body></html>
