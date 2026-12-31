@@ -19,7 +19,8 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
   namespace 'ir.kb'
   compileSdk 34
-  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 6; versionName '6.0' }
+  signingConfigs { debug { storeFile file('kb.p12'); storeType 'pkcs12'; storePassword 'kbkbkb'; keyAlias 'kb'; keyPassword 'kbkbkb' } }
+  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '7.0' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = '17' }
 }
@@ -174,6 +175,7 @@ class KeyboardService : InputMethodService() {
     private fun js(code: String) { web?.post { web?.evaluateJavascript(code, null) } }
 
     override fun onDestroy() {
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).removePrimaryClipChangedListener(clipListener)
         tts?.shutdown()
         recognizer?.destroy()
         super.onDestroy()
@@ -196,7 +198,21 @@ class KeyboardService : InputMethodService() {
 
     override fun onWindowShown() {
         super.onWindowShown()
-        web?.postDelayed({ deliverVoice() }, 300)
+        web?.postDelayed({ deliverVoice(); sendClip() }, 300)
+    }
+
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { sendClip() }
+
+    private fun sendClip() {
+        if (password) return
+        val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        val x = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: return
+        js("window.addClip && addClip(${JSONObject.quote(x)})")
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).addPrimaryClipChangedListener(clipListener)
     }
 
     override fun onEvaluateFullscreenMode() = false
@@ -243,10 +259,13 @@ class KeyboardService : InputMethodService() {
             } catch (e: Exception) { js("voiceError()") }
         }
 
+        @Suppress("DEPRECATION")
         @JavascriptInterface
         fun vib(ms: Int) {
             val v = getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
-            v.vibrate(android.os.VibrationEffect.createOneShot(ms.coerceIn(1, 200).toLong(), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+            val use = android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).build()
+            v.vibrate(android.os.VibrationEffect.createOneShot(ms.coerceIn(25, 200).toLong(), 255), use)
         }
 
         @JavascriptInterface
@@ -466,4 +485,48 @@ class VoiceActivity : Activity() {
         finish()
     }
 }
+EOF
+
+base64 -d > app/kb.p12 <<'EOF'
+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
+Z9czzuTPwMqXu2yNBAhUwo/BPnvThQICCAA=
 EOF
