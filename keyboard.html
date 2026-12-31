@@ -44,6 +44,7 @@ body.ime nav,body.ime #sg{height:48px;min-height:48px!important;box-sizing:borde
 #p.full.typing{bottom:var(--kbh)}body.ime:has(#p.typing) #kb{position:fixed;left:0;right:0;bottom:0;z-index:9}.tpre{display:block;padding:8px}.tpre .tc{width:100%}#kb.rgb .k{animation:hue 5s linear infinite}@keyframes hue{to{filter:hue-rotate(360deg)}}#kb.flow{animation:flow 9s ease infinite}@keyframes flow{50%{background-position:100% 100%}}#kb.stars{animation:tw 6s linear infinite}@keyframes tw{to{background-position:43px 94px,88px 145px,0 0}}
 .pk{position:fixed;display:grid;gap:3px;padding:6px;background:var(--key,#fff);border:2px solid var(--go);border-radius:14px;z-index:40;box-shadow:0 8px 24px #0008;direction:ltr;pointer-events:none;animation:pkin .12s ease-out}@keyframes pkin{from{transform:translateY(10px) scale(.7);opacity:0}}.pk div{height:40px;line-height:40px;text-align:center;font-size:21px;border-radius:9px;color:var(--ink);transition:transform .08s,background .08s}.pk div.on{background:var(--go);color:#fff;transform:scale(1.2)}#p.ed .c{min-height:44px;font-size:16px}#p.ed input{min-height:42px}
 .pbar{position:sticky;top:-14px;z-index:3;background:var(--bgp);padding:6px 0}.pbar .tpre{grid-column:1/-1;display:block}.tpre .tc{width:100%}.tc.picked{outline:4px solid var(--go);outline-offset:1px}.tc .mk i{height:38px;line-height:38px}.fxd{position:fixed;pointer-events:none;z-index:25;font-style:normal}
+.aim{width:90px;height:90px;margin:8px auto;border:2px dashed var(--go);border-radius:50%;text-align:center;line-height:86px;font-size:40px;touch-action:none}.pk,#vars{background:var(--bg,#fff)!important;background-color:var(--bg)!important}.trb{display:flex;gap:4px}.trb .c{flex:1;margin:1px}.trb .c:first-child:nth-last-child(4){flex:0 0 40px}.trout{min-height:44px!important;max-height:52px;overflow:auto;margin:2px 0!important;padding:6px!important}body.tr #p{flex:1 1 auto!important;overflow:auto}body.tr #nav{display:none!important}
 </style></head><body>
 <textarea id="t" dir="auto" inputmode="none" placeholder="اینجا تایپ کنید"></textarea><div id="tr" hidden></div><nav id="nav"></nav><div id="p"></div><div id="sg"></div><div id="kb"></div><div id="pop"></div><div id="vars"></div>
 <script>
@@ -113,7 +114,7 @@ kb.innerHTML='';hits=[];kb.style.background=T.pat&&!T.img?T.pat:T.img?`url(${T.i
 const row=()=>{const r=el('div',kb,null,null,'row');r.style.cssText=`gap:${gap}px;width:${H.w||100}%;margin:${H.al||'0 auto'};margin-bottom:${gap}px`;return r};
 const key=(r,k,i,j)=>{k=decorate(k,i,j);const b=el('div',r,k.a==='space'?label():k.a==='zw'?'←¦→':shift?k.t.toUpperCase():k.t,null,'k');b.style.cssText=`flex:${k.w} 1 0;height:${(H.h||T.h)*(S.hs||100)/100}px;background:${k.a==='enter'||(k.a==='shift'&&shift)?T.go:T.rows&&i>=0?T.rows[Math.min(i,3)]:k.a?T.fn:T.key};color:${T.ink};border:${T.bw}px solid ${T.bc};border-radius:${T.rad}px;box-shadow:0 1px ${T.sh}px ${T.sh>4?T.bc:'#0005'};font:${T.wt} ${k.a==='space'?14:T.fs}px ${fontCss(T.font)}`;
 if(k.l||(k.m&&k.a!=='dot'))el('small',b,k.l?k.l.t:k.m[0]);if(sel&&sel[0]===i&&sel[1]===j)b.classList.add('sel');hits.push({b,k,i,j})};
-if(S.num&&S.order!=='اعداد و نمادها'){const r=row();for(const c of'۱۲۳۴۵۶۷۸۹۰')key(r,{t:c,w:1},-1)}
+if(S.num&&S.order!=='اعداد و نمادها'){const r=row();for(const c of latin()?'1234567890':'۱۲۳۴۵۶۷۸۹۰')key(r,{t:c,w:1},-1)}
 keys().forEach((line,i)=>{const r=row();if(H.stag)r.style.paddingInline=i*8+'px';const ix=line.map((_,j)=>j);if(H.rev)ix.reverse();
 kb.style.paddingBottom=(S.pad??4)+'px';ix.forEach((j,n)=>{if(H.split&&n===Math.ceil(line.length/2))el('span',r).style.flex=1.5;key(r,line[j],i,j)})});fx();suggest()}
 function pick(h){if(h.i<0)return;const rows=keys();if(moving&&sel){const[i,j]=sel;[rows[i][j],rows[h.i][h.j]]=[rows[h.i][h.j],rows[i][j]];moving=false;persist()}sel=[h.i,h.j];draw();panel()}
@@ -481,7 +482,7 @@ draw();
 for(const[k,v]of Object.entries({kadd:{},a11y:{}}))if(!(k in S))S[k]=v;
 const toast=x=>{const d=el('div',document.body,x,null,'toast');setTimeout(()=>d.remove?.(),900)};
 /* همه ایموجی‌ها */
-const R={'😀':'1F600-1F64F 1F910-1F92F 1F970-1F97A 1FAE0-1FAE8 2763-2764 1F493-1F49F','🧑':'1F440-1F487 1F90C-1F93E 1F9B0-1F9DF 1FAF0-1FAF8 270A-270D 261D-261D','🐶':'1F400-1F43F 1F980-1F9AE 1F330-1F344 1FAB0-1FABF','🍔':'1F345-1F37F 1F950-1F96F 1F9C0-1F9CB 1FAD0-1FADB','🚗':'1F680-1F6FF 1F3D4-1F3F0 1F300-1F32C','⚽':'1F380-1F3D3 1F93F-1F94F','💡':'1F488-1F492 1F4A0-1F4FF 1F500-1F5FF 1FA70-1FAAF 1F9E0-1F9FF','🔣':'2194-2762 2765-2BFF 3030-3299 1F170-1F251 1F7E0-1F7F0'};
+const R={'😀':'1F600-1F64F 1F910-1F92F 1F970-1F97A 1FAE0-1FAE8 2763-2764 1F493-1F49F','🧑':'1F440-1F487 1F90C-1F93E 1F9B0-1F9DF 1FAF0-1FAF8 270A-270D 261D-261D','🐶':'1F400-1F43F 1F980-1F9AE 1F330-1F344 1FAB0-1FABF','🍔':'1F345-1F37F 1F950-1F96F 1F9C0-1F9CB 1FAD0-1FADB','🚗':'1F680-1F6FF 1F3D4-1F3F0 1F300-1F32C','⚽':'1F380-1F3D3 1F93F-1F94F','💡':'1FAC0-1FAC6 1FA89-1FA8F 1FADC-1FADF 1FAE9-1FAE9 1F488-1F492 1F4A0-1F4FF 1F500-1F5FF 1FA70-1FAAF 1F9E0-1F9FF','🔣':'203C-203C 2049-2049 2122-2122 2139-2139 1F004-1F004 1F0CF-1F0CF 2194-2762 2765-2BFF 3030-3299 1F170-1F251 1F7E0-1F7F0'};
 for(const k in emo)delete emo[k];
 for(const k in R)emo[k]=R[k].split(' ').flatMap(r=>{const[a,b]=r.split('-').map(x=>parseInt(x,16));const o=[];for(let c=a;c<=b;c++){if(c>=0x1F3FB&&c<=0x1F3FF||c>=0x270A&&c<=0x270D&&k!=='🧑')continue;const s=String.fromCodePoint(c);if(/\p{Emoji_Presentation}/u.test(s))o.push(s);else if(/\p{Extended_Pictographic}/u.test(s)&&/\p{Emoji}/u.test(s))o.push(s+'\uFE0F')}return o}).join('');
 emo['🧑']+='👨‍👩‍👧‍👦👩‍⚕️👨‍⚕️👩‍🎓👨‍🎓👩‍🏫👨‍🏫👩‍🍳👨‍🍳👩‍💻👨‍💻👩‍🚀👨‍🚒👮‍♀️🤦‍♂️🤷‍♀️🧔‍♂️';emo['😀']+='❤️‍🔥❤️‍🩹😮‍💨😵‍💫';
@@ -519,7 +520,7 @@ const lbl=()=>document.body.classList.toggle?.('still',!!S.a11y.still);lbl();con
 draw();
 /* نسخه ۱۲: واژه‌نامه کامل و امکانات بومی */
 try{S.dict=S.dict.length?S.dict:JSON.parse(localStorage.kbdict||'[]')}catch{}
-const persist2=persist;persist=()=>{const d=S.dict;S.dict=[];persist2();S.dict=d;try{const j=JSON.stringify(d);if(localStorage.kbdict!==j&&d.length!==persist.n){localStorage.kbdict=j;persist.n=d.length}}catch{}};
+const persist2=persist;persist=()=>{const d=S.dict;S.dict=[];persist2();S.dict=d;try{if(d.length!==window.dictN){localStorage.kbdict=JSON.stringify(d);window.dictN=d.length}}catch{}};
 const words1=views['کلمات و میان‌برها'];views['کلمات و میان‌برها']=()=>{const out=el('p',P,'واژه‌نامه بزرگ (یک بار دانلود، بعد آفلاین):');const g=grid(P,2);
 [['فارسی','fa'],['انگلیسی','en']].forEach(([n,c])=>btn(g,'⬇ '+n,async()=>{out.textContent='در حال دانلود…';const path=`content/2018/${c}/${c}_50k.txt`;
 for(const u of['https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/'+path,'https://cdn.jsdelivr.net/gh/hermitdave/FrequencyWords@master/'+path])try{const r=await fetch(u);if(!r.ok)throw 0;const w=(await r.text()).split('\n').slice(0,30000).map(l=>l.split(' ')[0]).filter(x=>x.length>1);S.dict=[...new Set([...S.dict,...w])];persist();out.textContent=`${S.dict.length} کلمه آماده است (منبع: FrequencyWords، مجوز CC BY-SA 4.0).`;return}catch{}out.textContent='دانلود نشد؛ اینترنت یا VPN را بررسی کنید.'}));words1()};
@@ -660,7 +661,7 @@ const open5=open;open=n=>{if(n==='ویرایش دکمه'&&!isNum(S.order)&&S.cus
 const change0=change;change=f=>{mine();change0(f)};const step0=step;step=(a,b)=>{if(a.length)mine();step0(a,b)};
 const go_=(o,own)=>{S.use[o]=own;const f=fam(o);if(f){S.pref[f]=o;if(!S.on.includes(f))S.on.push(f)}S.order=o;sel=null;sync();persist();draw();panel()};
 const run6=run;run=k=>{if(k?.a!=='lang')return run6(k);if(tab&&tab!=='ترجمه')open('');kb.style.display='';const cur=fam(isNum(S.order)?S.last||S.pref.fa:S.order),f=S.on[(S.on.indexOf(cur)+1)%S.on.length];if(!isNum(S.order))S.pref[cur]=S.order;S.order=S.pref[f];sel=null;shift=false;persist();draw();toast(FN[f])};
-views['چیدمان']=()=>{el('b',P,'سبک‌های اصلی (دست‌نخورده) · نسخه ۲۳');let g=grid(P,3);Object.keys(orders).forEach(n=>btn(g,n,()=>go_(n,false),S.order===n&&!S.use[n]));
+views['چیدمان']=()=>{el('b',P,'سبک‌های اصلی (دست‌نخورده) · نسخه ۲۴');let g=grid(P,3);Object.keys(orders).forEach(n=>btn(g,n,()=>go_(n,false),S.order===n&&!S.use[n]));
 el('b',P,'سبک من (ساخته‌شده با ویرایش دکمه)');const own=Object.keys(S.custom).filter(o=>orders[o]);if(!own.length)el('p',P,'هنوز چیزی نساخته‌اید.');
 own.forEach(o=>{const d=el('div',P,null,null,'clip');btn(d,'سبک من · '+o,()=>go_(o,true),S.order===o&&!!S.use[o]);btn(d,'✕',()=>{delete S.custom[o];delete S.use[o];persist();draw();panel()})});
 el('b',P,'شکل');g=grid(P,3);Object.keys(shapes).forEach(n=>btn(g,n,()=>{S.shape=n;persist();draw();panel()},S.shape===n))};
@@ -701,9 +702,9 @@ const useK=use;use=th=>{useK(th);if(tab==='پوسته'){const y=P.scrollTop;pane
 const pK=panel;panel=()=>{pK();P.classList?.remove('typing');if(tab==='پوسته'){P.className='full';kb.style.display='none'}};
 /* تایپ در کادرهای صفحه‌های تمام‌صفحه داخل کیبورد نصب‌شده */
 if(window.A)addEventListener('focusin',e=>{if(P.className.includes('full')&&e.target.matches('input:not([type=range]):not([type=checkbox]):not([type=file]),textarea')){P.classList.add('typing');kb.style.display='';draw();document.body.style.setProperty('--kbh',kb.offsetHeight+'px')}});
-views['درباره']=()=>{el('h3',P,'کیبورد هوشمند میثم');el('p',P,`نسخه ۲۳ · ${lib.reduce((a,c)=>a+c.list.length,0)} تم دسته‌بندی‌شده`)};
+views['درباره']=()=>{el('h3',P,'کیبورد هوشمند میثم');el('p',P,`نسخه ۲۴ · ${lib.reduce((a,c)=>a+c.list.length,0)} تم دسته‌بندی‌شده`)};
 draw();
-/* نسخه ۲۳ */
+/* نسخه ۲۴ */
 if(!S.v22){S.v22=1;S.snd=false;S.ac=true;S.glide=false;persist()}
 /* صدا و لرزش: بی‌صدا در حالت سکوت گوشی */
 const fbk=feedback;feedback=test=>{if(window.A){if(S.vib||test==='v')A.vib(S.vms);if((!S.snd&&test!=='s')||A.silent())return;const v=S.vib;S.vib=false;fbk(test==='v'?undefined:test);S.vib=v}else fbk(test)};
@@ -718,12 +719,13 @@ return[...out.keys()].sort((x,y)=>out.get(x)-out.get(y)).slice(0,6)}
 const whole=()=>{const a=t.selectionStart,l=t.value.slice(0,a).match(/[\p{L}\u200c]*$/u)[0],r=t.value.slice(a).match(/^[\p{L}\u200c]*/u)[0];return{w:l+r,l,s:a-l.length,e:a+r.length}};
 const put=(x,sp)=>{const q=whole();t.setRangeText(x+(sp&&!/^\s/.test(t.value.slice(q.e))?' ':''),q.s,q.e,'end');learn();suggest();translate()};
 let undoFix=null;
-fix=()=>{const w=word();if(!w)return;let x=S.short[w];if(!x&&S.ac&&big()&&w.length>2&&!known(w))x=corrections(w)[0];if(x){t.setRangeText(x,t.selectionStart-w.length,t.selectionStart,'end');undoFix={w,x}}};
+fix=()=>{const w=word();if(!w)return;let x=S.short[w];if(!x&&S.ac&&big()&&w.length>=(S.acl||3)&&!known(w))x=corrections(w)[0];if(x){t.setRangeText(x,t.selectionStart-w.length,t.selectionStart,'end');undoFix={w,x}}};
 const bk=back;back=()=>{const u=undoFix;undoFix=null;if(u&&t.value.slice(0,t.selectionStart).endsWith(u.x+' ')){t.setRangeText(u.w,t.selectionStart-u.x.length-1,t.selectionStart,'end');S.words[u.w]=3;return suggest()}bk()};
 /* پیشنهاد: کلمه بعدی فقط بر اساس کلمه تایپ‌شده */
+const prefix=(p,w)=>{const out=new Set();for(const l of[Object.keys(S.words).sort((x,y)=>S.words[y]-S.words[x]),seed,S.dict])for(const x of l){if(x!==w&&x.startsWith(p)&&!S.hidden.includes(x))out.add(x);if(out.size>=20)return[...out]}return[...out]};
 const BG={};'سلام:خوبی,چطوری,وقت|خوبی:عزیزم,چطوری|وقت:بخیر|صبح:بخیر|شب:بخیر,خوش|روز:بخیر,خوش|خیلی:ممنون,خوب,زیاد,دوست|ممنون:از,میشم|از:شما,این,اون|دوست:دارم,داری|چه:خبر,کار,طور|خبر:خوبی|حالت:خوبه,چطوره|من:هم,خیلی,الان|تو:هم,کجایی|کجا:هستی,میری|دلم:برات,تنگ|برات:تنگ|تنگ:شده|می‌خوام:برم,بگم|باید:برم,بریم,بشه|لطفا:به,یک|به:من,شما,این|در:این,حال|این:که,کار,روز|که:من,این|اگر:می‌شه,امکان|امکان:داره|خدا:رو,حافظ|رو:شکر|تولدت:مبارک|عید:شما,مبارک|دست:شما|شما:درد,خوبی|درد:نکنه|ان:شاء|hello:how,there|how:are|are:you|thank:you|good:morning,night'.split('|').forEach(x=>{const[k,v]=x.split(':');BG[k]=v.split(',')});
 suggest=()=>{const b=$('sg');b.innerHTML='';const usable=S.suggest&&(tab===''||tab==='ترجمه');let list=[],bad=false,q=null;
-if(usable){q=whole();if(q.w){const w=q.w.replace(/ـ/g,'');bad=big()&&!known(w);const pre=[...new Set([...Object.keys(S.words).sort((x,y)=>S.words[y]-S.words[x]),...seed,...S.dict])].filter(x=>x!==w&&x.startsWith(q.l||w)&&!S.hidden.includes(x)).slice(0,20);list=[...new Set([...(bad?corrections(w):[]),...pre])];if(S.emosug&&w.length>1)list.splice(2,0,...find(w).slice(0,3))}
+if(usable){q=whole();if(q.w){const w=q.w.replace(/ـ/g,'');bad=S.mark!==false&&big()&&!known(w);const pre=prefix(q.l||w,w);list=[...new Set([...(bad?corrections(w):[]),...pre])];if(S.emosug&&w.length>1)list.splice(2,0,...find(w).slice(0,3))}
 else{const before=t.value.slice(0,t.selectionStart),p=/\S\s+$/.test(before)&&before.match(/[\p{L}\u200c]+/gu)?.at(-1);if(p){const u=S.next[p]||{};list=[...new Set([...Object.keys(u).sort((x,y)=>u[y]-u[x]),...(BG[p]||[])])].filter(x=>!S.hidden.includes(x))}}}
 if(bad){const c=btn(b,'✚ '+q.w,()=>{S.words[q.w]=3;persist();suggest()});c.style.cssText='background:#dc2626!important;color:#fff'}
 list.forEach(x=>{let tm,held;const e=btn(b,x,()=>{if(held)return;if(q.w)put(x,true);else{insert(x+' ');learn();suggest()}});e.onpointerdown=()=>{held=false;tm=setTimeout(()=>{held=true;S.hidden.push(x);delete S.words[x];persist();suggest()},600)};e.onpointerup=e.onpointerleave=e.onpointercancel=()=>clearTimeout(tm)});
@@ -738,7 +740,7 @@ const v=el('div',document.body,null,null,'pk'),cols=Math.min(8,it.length);v.styl
 const r=h.b.getBoundingClientRect(),w=v.offsetWidth,ht=v.offsetHeight;v.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2))+'px';v.style.top=Math.max(2,r.top-ht-12)+'px';
 const f=cells[0].getBoundingClientRect();pk={v,it,cells,sel:0,dx:x0-(f.left+f.width/2),dy:y0-(f.top+f.height/2)};cells[0].className='on'},Math.min(S.lp,350))};
 kb.onpointermove=e=>{if(pk){const px=e.clientX-pk.dx,py=e.clientY-pk.dy;let d=1e9;pk.cells.forEach((z,i)=>{const r=z.getBoundingClientRect(),q=Math.hypot(px-r.left-r.width/2,py-r.top-r.height/2);if(q<d){d=q;pk.sel=i}});pk.cells.forEach((z,i)=>z.className=i===pk.sel?'on':'');return}
-if(cur&&!cur.done&&cur.h&&!cur.h.k.a&&!edit){const r=cur.h.b.getBoundingClientRect(),mx=r.width*.45,my=r.height*.35;if(e.clientX>r.left-mx&&e.clientX<r.right+mx&&e.clientY>r.top-my&&e.clientY<r.bottom+my)return}m8(e)};
+if(cur&&!cur.done&&cur.h&&!cur.h.k.a&&!edit){const r=cur.h.b.getBoundingClientRect(),mx=r.width*(S.hys??45)/100,my=r.height*(S.hys??45)/130;if(e.clientX>r.left-mx&&e.clientX<r.right+mx&&e.clientY>r.top-my&&e.clientY<r.bottom+my)return}m8(e)};
 kb.onpointerup=e=>{if(pk){const f=pk.it[pk.sel][1];closePk();end(false);return f()}u8(e)};
 /* دستیار آفلاین */
 const MAP=[['می‌خوام','می‌خواهم'],['میخوام','می‌خواهم'],['می‌تونم','می‌توانم'],['میتونی','می‌توانید'],['می‌شه','می‌شود'],['میشه','می‌شود'],['نمیشه','نمی‌شود'],['اگه','اگر'],['دیگه','دیگر'],['یه','یک'],['واسه','برای'],['الان','اکنون'],['خونه','خانه'],['اون','آن'],['اینو','این را'],['اونو','آن را'],['رو','را'],['چیه','چیست'],['کیه','کیست'],['هستش','است'],['بده','بدهید'],['بگو','بفرمایید'],['مرسی','سپاسگزارم'],['ممنون','متشکرم'],['باشه','بسیار خوب'],['آره','بله']];
@@ -758,7 +760,7 @@ el('p',P,'بازیابی از فایل:');const u=el('input',P);u.type='file';u.
 /* ویرایش دکمه بزرگ‌تر */
 const p9=panel;panel=()=>{p9();P.classList?.toggle('ed',tab==='ویرایش دکمه');window.A?.height?.(tab==='ویرایش دکمه'?.68:.48)};
 draw();
-/* نسخه ۲۳: پوسته‌ها از نو */
+/* نسخه ۲۴: پوسته‌ها از نو */
 const emo_=(x,bg)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><text x='6' y='30' font-size='19' opacity='.55'>${x}</text></svg>`)}") 0 0/56px 56px,${bg}`;
 const TX={مرمر:(a,b,c)=>`repeating-linear-gradient(115deg,transparent 0 37px,#8886 38px,transparent 41px),repeating-linear-gradient(65deg,transparent 0 61px,${c}99 63px,transparent 68px),linear-gradient(${a},${b})`,چوب:(a,b)=>`repeating-linear-gradient(92deg,#0002 0 3px,transparent 3px 11px,#0003 11px 12px,transparent 12px 27px),linear-gradient(90deg,${a},${b},${a})`,استتار:(a,b,c)=>`radial-gradient(ellipse 60px 35px at 20% 30%,${b} 98%,transparent),radial-gradient(ellipse 50px 40px at 70% 20%,${c} 98%,transparent),radial-gradient(ellipse 80px 30px at 55% 75%,${b} 98%,transparent),radial-gradient(ellipse 45px 45px at 10% 85%,${c} 98%,transparent),${a}`,جین:(a,b)=>`repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#0002 0 1px,transparent 1px 3px),linear-gradient(${a},${b})`};
 /* نام,رنگ,غلظت,روشنی,طرح,جلوه */
@@ -810,5 +812,44 @@ views['افکت لمس']=()=>{el('p',P,'افکت هنگام لمس:');const g=gr
 /* کلیپ‌بورد */
 window.addClip=x=>{if(!x||S.inc||S.clips[0]?.x===x)return;S.clips=[{x,exp:S.ttl&&Date.now()+S.ttl*1000,pin:S.clips.find(c=>c.x===x)?.pin},...S.clips.filter(c=>c.x!==x)].slice(0,60);persist();if(tab==='کلیپ‌بورد')panel()};
 const cb=views['کلیپ‌بورد'];let reading=false;views['کلیپ‌بورد']=()=>{if(window.A&&!reading){reading=true;addClip(A.clip());reading=false;P.innerHTML=''}cb()};
+draw();
+/* نسخه ۲۴ */
+if(!S.v24){S.v24=1;S.order='شبیه SwiftKey';S.pref.fa=S.order;S.ty=0;S.hys=45;S.mark=true;S.acl=3;S.ac=true;sync();persist()}
+const latin=()=>{const o=isNum(S.order)?S.last||S.pref.fa:S.order;return !['fa','ar','ku'].includes(fam(o))};
+const CV={'۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','۰':'0','؛':';','؟':'?','،':',','﷼':'$','٪':'%','«':'"','»':"'"};
+const cv=s=>s.replace(/[۰-۹؛؟،﷼٪«»]/g,c=>CV[c]||c);
+const def4=def;def=o=>{let r=def4(o);const lt=latin(),ar=['fa','ar','ku'].includes(fam(o));r=r.map(row=>row.filter(k=>k.a!=='kash'&&!(ar&&k.a==='shift')&&!((isNum(o)?lt:!ar)&&k.a==='zw')));
+if(lt&&isNum(o))r.forEach(row=>row.forEach(k=>{if(!k.a)k.t=cv(k.t);else if(k.a==='num')k.t='ABC';else if(k.a==='more')k.t=o==='نمادهای بیشتر'?'123':'More'}));else if(lt)r.forEach(row=>row.forEach(k=>{if(k.a==='num')k.t='123'}));return r};
+const dec4=decorate;decorate=(k,i,j)=>{const x=dec4(k,i,j);return latin()&&x.l&&!x.l.a?{...x,l:{...x.l,t:cv(x.l.t)}}:x};
+marks.splice(marks.indexOf('ـ'),1);marks.unshift('ـ','ـــ');
+/* نقطه: پنجره ثابت */
+const d4=kb.onpointerdown;kb.onpointerdown=e=>{const ev={clientX:e.clientX,clientY:e.clientY+(S.ty||0),pointerId:e.pointerId,preventDefault:()=>e.preventDefault()};d4(ev);const c=cur,h=c?.h;if(edit||!h||h.k.a!=='dot'||h.k.l)return;clearTimeout(c.t);c.t=setTimeout(()=>{if(cur!==c)return;c.done=true;path=null;variants({m:latin()?['.',',','?','!',':',';','"',"'",'(',')','-','_','@','#','/','&','+','=','%','*','…']:marks})},Math.min(S.lp,350))};
+/* دقت لمس */
+views['دقت لمس']=()=>{el('h3',P,'دقت لمس');range('جابه‌جایی نقطه لمس (منفی = بالاتر)',S,'ty',-20,20);range('نادیده گرفتن لغزش انگشت (٪)',S,'hys',0,80);range('زمان نگه داشتن',S,'lp',200,800);sw('پیش‌نمایش حرف',S,'pop');sw('نادیده گرفتن لمس تکراری',S.a11y,'deb');sw('تایپ کشیدنی',S,'glide');sw('دو بار فاصله = نقطه',S,'dbl');sw('دکمه‌های بلندتر',S.a11y,'tall');
+el('p',P,'تنظیم خودکار: ۵ بار وسط دایره را بزنید.');const z=el('div',P,'◎',null,'aim'),m=el('p',P,'');let d=[];z.onpointerdown=e=>{const r=z.getBoundingClientRect();d.push(e.clientY-r.top-r.height/2);m.textContent=d.length+' از ۵';if(d.length>=5){S.ty=Math.max(-20,Math.min(20,-Math.round(d.reduce((a,b)=>a+b)/d.length)));persist();d=[];m.textContent='تنظیم شد: '+S.ty}}};
+/* غلط‌گیر */
+views['غلط‌گیر املا']=()=>{el('h3',P,'غلط‌گیر املا');el('p',P,`${S.dict.length} کلمه در واژه‌نامه. ${big()?'غلط‌گیر آماده است.':'برای کار کردن، واژه‌نامه را دانلود کنید.'}`);sw('اصلاح خودکار با زدن فاصله',S,'ac');sw('نشان دادن کلمه اشتباه با رنگ قرمز',S,'mark');sw('پیشنهاد کلمه',S,'suggest');sw('یادگیری کلمات من',S,'learn');range('اصلاح کلمه‌های حداقل چند حرفی',S,'acl',3,6);el('p',P,'بعد از اصلاح خودکار، پاک‌کن کلمه خودتان را برمی‌گرداند.');btn(P,'دانلود و مدیریت کلمات',()=>open('کلمات و میان‌برها'))};
+menu[1][1].push('دقت لمس','غلط‌گیر املا');
+/* واژه‌نامه داخلی برنامه */
+if(window.A)['fa','en'].forEach(c=>{const x=new XMLHttpRequest;x.onload=()=>{const w=(x.responseText||'').split('\n').map(l=>l.split(' ')[0]).filter(v=>v.length>1&&(c==='en'?/^[a-z']+$/:/^[\u0621-\u06cc\u200c]+$/).test(v));if(w.length){S.dict=[...new Set([...S.dict,...w])];window.dictN=S.dict.length}};x.open('GET',`words_${c}.txt`);x.send()});
+/* ترجمه: بالای کیبورد، بدون کوچک شدن آن */
+let homeH=0;
+views['ترجمه']=()=>{const g=el('div',P,null,null,'trb');const pick=side=>()=>{P.innerHTML='';const l=grid(P,3);for(const c in langs)btn(l,langs[c],()=>{S[side]=c;persist();panel()},S[side]===c)};btn(g,'✕',()=>open(''));btn(g,langs[S.from],pick('from'));btn(g,'⇄',()=>{[S.from,S.to]=[S.to,S.from];persist();panel()});btn(g,langs[S.to],pick('to'));const o=el('div',P,null,null,'box trout');o.id='out';o.dir='auto';const f=el('div',P,null,null,'trb');btn(f,'استفاده',()=>{if(result){t.value=result;result='';suggest()}});btn(f,'کپی',()=>result&&navigator.clipboard?.writeText(result).catch(()=>{}));btn(f,S.offline?'آفلاین ✓':'آنلاین',()=>{S.offline=!S.offline;persist();panel()});translate()};
+const fx4_=fx;fx=()=>{fx4_();if(tab===''&&hits[0])homeH=parseFloat(hits[0].b.style.height)||homeH;if(tab==='ترجمه'&&homeH)hits.forEach(({b,k})=>b.style.height=homeH*(k.hh||1)+'px')};
+const p4=panel;panel=()=>{p4();const tr=tab==='ترجمه';document.body.classList?.toggle('tr',tr);if(window.A){$('nav').style.display=tr?'none':'';if(tr)A.height(.48+62/(screen.height||800))}};
+const sg4=suggest;suggest=()=>{sg4();if(tab==='ترجمه'){$('sg').style.display='none';$('nav').style.display='none'}};
+/* دستیار پیشرفته */
+const FIN={sh:'ش',ch:'چ',kh:'خ',zh:'ژ',gh:'ق',aa:'ا',oo:'و',ee:'ی',a:'ا',b:'ب',p:'پ',t:'ت',j:'ج',h:'ه',d:'د',r:'ر',z:'ز',s:'س',f:'ف',q:'ق',k:'ک',g:'گ',l:'ل',m:'م',n:'ن',v:'و',w:'و',u:'و',o:'و',i:'ی',y:'ی',e:'',x:'خ',c:'ک'};
+const EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,',FA='ضصثقفغعهخحجچشسیبلاتنمکگظطزرذدپو';
+const fing=s=>s.toLowerCase().replace(/[a-z]+/g,w=>(/^[aeo]/.test(w)?'ا':'')+w.replace(/^[aeo]/,m=>m==='o'?'و':'').replace(/sh|ch|kh|zh|gh|aa|oo|ee|[a-z]/g,m=>FIN[m]??m));
+const ADV={'فینگلیش → فارسی':fing,'اصلاح زبان کیبورد':s=>/[a-z]/i.test(s)?[...s].map(c=>FA[EN.indexOf(c.toLowerCase())]||c).join(''):[...s].map(c=>EN[FA.indexOf(c)]||c).join(''),
+'ایموجی‌گذاری':s=>s.replace(/[\p{L}\u200c]+/gu,w=>{const e=find(w)[0];return e&&w.length>1?w+' '+e:w}),'فهرست‌بندی':s=>s.split(/[\n.،؛]+/).map(x=>x.trim()).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join('\n'),'عنوان بساز':s=>s.split(/[.!؟\n]/)[0].split(/\s+/).slice(0,6).join(' '),
+'آمار متن':s=>`${s.length} حرف، ${(s.match(/\S+/g)||[]).length} کلمه، ${(s.match(/[^.!؟\n]+/g)||[]).length} جمله`,'مؤدبانه‌تر':s=>'با سلام و احترام،\n'+OFF['رسمی کن'](s)+'\nبا سپاس از توجه شما.','اعداد فارسی':s=>s.replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c])};
+const TPL={'تبریک تولد':'تولدت مبارک! 🎂 برایت سالی پر از سلامتی و شادی آرزو می‌کنم.','تسلیت':'تسلیت عرض می‌کنم. برای شما صبر و آرامش آرزو دارم.','عذرخواهی':'بابت مشکلی که پیش آمد عذر می‌خواهم و پیگیر جبران آن هستم.','تشکر رسمی':'از همکاری و توجه شما صمیمانه سپاسگزارم.','درخواست مرخصی':'با سلام، خواهشمندم با مرخصی اینجانب در تاریخ ............ موافقت فرمایید. با تشکر','دعوت':'خوشحال می‌شویم در تاریخ ............ ساعت ............ در خدمت شما باشیم.','پیگیری':'سلام، وقت بخیر. خواستم موضوع قبلی را پیگیری کنم؛ لطفاً خبرم کنید.','تبریک عید':'سال نو مبارک! 🌷 سالی پربرکت داشته باشید.','یادآوری پرداخت':'با سلام، یادآور می‌شود مبلغ ............ هنوز تسویه نشده است. با سپاس'};
+const ai4=views['دستیار هوشمند'];views['دستیار هوشمند']=()=>{ai4();const out=el('div',P,'',null,'box');let r='';el('b',P,'ابزارهای پیشرفته');const g=grid(P,2);for(const n in ADV)btn(g,n,()=>{const q=t.value.trim();r=q?ADV[n](q):'';out.textContent=r||'اول متن بنویسید.'});btn(P,'جایگزین متن',()=>{if(r){t.value=r;suggest()}});el('b',P,'متن آماده');const h=grid(P,2);for(const n in TPL)btn(h,n,()=>insert(TPL[n]))};
+/* تم‌ساز: گزینه‌های بیشتر */
+const tm4=views['تم‌ساز'];views['تم‌ساز']=()=>{tm4();const T=S.th,set_=(k,v)=>{T[k]=v;T.edited=true;persist();draw()};const sec=(n,list,f,c=3)=>{const d=el('details',P);el('summary',d,n);const g=grid(d,c);list.forEach(x=>btn(g,x,()=>f(x)))};
+sec('طرح پس‌زمینه',[...Object.keys(PT),...Object.keys(TX)],x=>set_('pat',(PT[x]||TX[x])(T.bg1,T.bg2,T.go)));sec('سبک دکمه',['بدون',...KF],x=>{T.hue??=200;set_('kf',x==='بدون'?undefined:x)});sec('شکل دکمه',['مربع','گرد','دایره','قرص','برگ','سپر'],x=>set_('shape',{'مربع':'2px','گرد':'12px','دایره':'50%','قرص':'999px','برگ':'18px 3px','سپر':'8px 8px 45% 45%'}[x]));sec('افکت لمس',Object.values(EFF),x=>{S.eff=Object.keys(EFF).find(k=>EFF[k]===x);persist()},2);sec('صدای کلید',sounds.map(s=>s[0]),x=>{S.sound=sounds.findIndex(s=>s[0]===x);persist();feedback('s')});
+btn(P,'🎲 ترکیب تصادفی',()=>{const h=Math.random()*360|0,dk=Math.random()<.5,a=hsl(h,60,dk?15:85),b=hsl(h+70,60,dk?30:70),names=Object.keys(PT);S.th={...T,bg1:a,bg2:b,key:hsl(h,40,dk?25:97),fn:hsl(h+30,55,dk?38:72),go:hsl(h+180,75,dk?60:40),ink:dk?'#ffffff':'#111827',pat:PT[names[Math.random()*names.length|0]](a,b,hsl(h+180,60,50)),kf:undefined,edited:true};persist();draw()})};
 draw();
 </script></body></html>
