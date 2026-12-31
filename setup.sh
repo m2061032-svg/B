@@ -20,7 +20,7 @@ android {
   namespace 'ir.kb'
   compileSdk 34
   signingConfigs { debug { storeFile file('kb.p12'); storeType 'pkcs12'; storePassword 'kbkbkb'; keyAlias 'kb'; keyPassword 'kbkbkb' } }
-  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '7.0' }
+  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '8.0' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = '17' }
 }
@@ -487,6 +487,8 @@ class VoiceActivity : Activity() {
 }
 EOF
 
+mkdir -p app/src/main/assets
+for l in fa en; do curl -fsSL "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/$l/${l}_50k.txt" -o app/src/main/assets/words_$l.txt || echo "word list $l not downloaded"; done
 base64 -d > app/kb.p12 <<'EOF'
 MIII/gIBAzCCCMQGCSqGSIb3DQEHAaCCCLUEggixMIIIrTCCA08GCSqGSIb3DQEHBqCCA0AwggM8
 AgEAMIIDNQYJKoZIhvcNAQcBMBwGCiqGSIb3DQEMAQMwDgQIEXGaG7JRRxkCAk4ggIIDCNCIJw0S
