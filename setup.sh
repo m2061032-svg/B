@@ -19,7 +19,7 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
   namespace 'ir.kb'
   compileSdk 34
-  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 4; versionName '4.0' }
+  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 6; versionName '6.0' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = '17' }
 }
@@ -35,7 +35,7 @@ cat > app/src/main/AndroidManifest.xml <<'EOF'
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
   </queries>
-  <application android:label="کیبورد من" android:allowBackup="false">
+  <application android:label="کیبورد هوشمند میثم" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:allowBackup="false">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
@@ -46,6 +46,7 @@ cat > app/src/main/AndroidManifest.xml <<'EOF'
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
       <meta-data android:name="android.view.im" android:resource="@xml/method"/>
     </service>
+    <activity android:name=".VoiceActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     <activity android:name=".PickActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
   </application>
 </manifest>
@@ -188,6 +189,16 @@ class KeyboardService : InputMethodService() {
         return super.onKeyDown(keyCode, event)
     }
 
+    private fun deliverVoice() {
+        val x = VoiceActivity.pending ?: return
+        if (currentInputConnection?.commitText(x, 1) == true) VoiceActivity.pending = null
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        web?.postDelayed({ deliverVoice() }, 300)
+    }
+
     override fun onEvaluateFullscreenMode() = false
 
     private fun begin() {
@@ -226,28 +237,43 @@ class KeyboardService : InputMethodService() {
 
         @JavascriptInterface
         fun voice(lang: String) {
+            VoiceActivity.lang = lang
+            try {
+                startActivity(Intent(this@KeyboardService, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) { js("voiceError()") }
+        }
+
+        @JavascriptInterface
+        fun vib(ms: Int) {
+            val v = getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator
+            v.vibrate(android.os.VibrationEffect.createOneShot(ms.coerceIn(1, 200).toLong(), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+        }
+
+        @JavascriptInterface
+        fun silent(): Boolean =
+            (getSystemService(AUDIO_SERVICE) as android.media.AudioManager).ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+
+        @JavascriptInterface
+        fun height(f: Double) {
             web?.post {
-                recognizer?.destroy()
-                val r = SpeechRecognizer.createSpeechRecognizer(this@KeyboardService)
-                recognizer = r
-                r.setRecognitionListener(object : RecognitionListener {
-                    override fun onResults(results: Bundle?) {
-                        val x = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
-                        js("voiceResult(${JSONObject.quote(x)})")
-                    }
-                    override fun onError(error: Int) { js("voiceError()") }
-                    override fun onReadyForSpeech(p: Bundle?) { Toast.makeText(this@KeyboardService, "صحبت کنید", Toast.LENGTH_SHORT).show() }
-                    override fun onBeginningOfSpeech() {}
-                    override fun onRmsChanged(v: Float) {}
-                    override fun onBufferReceived(b: ByteArray?) {}
-                    override fun onEndOfSpeech() {}
-                    override fun onPartialResults(b: Bundle?) {}
-                    override fun onEvent(t: Int, b: Bundle?) {}
-                })
-                r.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang))
+                val w = web ?: return@post
+                val p = w.layoutParams ?: return@post
+                p.height = (resources.displayMetrics.heightPixels * f).toInt()
+                w.layoutParams = p
             }
+        }
+
+        @JavascriptInterface
+        fun saveText(name: String, data: String): Boolean {
+            if (android.os.Build.VERSION.SDK_INT < 29) return false
+            return try {
+                val values = ContentValues()
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+                contentResolver.openOutputStream(uri)!!.use { it.write(data.toByteArray()) }
+                true
+            } catch (e: Exception) { false }
         }
 
         @JavascriptInterface
@@ -372,3 +398,72 @@ class PickActivity : Activity() {
 EOF
 mkdir -p app/src/main/assets
 cp keyboard.html app/src/main/assets/
+
+mkdir -p app/src/main/res/drawable app/src/main/res/mipmap-anydpi-v26
+cat > app/src/main/res/drawable/ic_bg.xml <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="#4F46E5" android:pathData="M0,0h108v108h-108z"/>
+  <path android:fillColor="#9333EA" android:pathData="M108,0v108h-108z"/>
+</vector>
+EOF
+cat > app/src/main/res/drawable/ic_fg.xml <<'EOF'
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="#FFFFFF" android:pathData="M32,42h44a7,7 0 0 1 7,7v24a7,7 0 0 1 -7,7h-44a7,7 0 0 1 -7,-7v-24a7,7 0 0 1 7,-7z"/>
+  <path android:fillColor="#4338CA" android:pathData="M33,48h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M43,48h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M53,48h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M63,48h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M73,48h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M33,57h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M43,57h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M53,57h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M63,57h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M73,57h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M33,66h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#F59E0B" android:pathData="M43,66h23a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-23a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#4338CA" android:pathData="M73,66h3a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-3a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path android:fillColor="#FDE68A" android:pathData="M70,20 L73,29 L82,32 L73,35 L70,44 L67,35 L58,32 L67,29z"/>
+  <path android:fillColor="#FFFFFF" android:pathData="M53,28 L54.5,32.5 L59,34 L54.5,35.5 L53,40 L51.5,35.5 L47,34 L51.5,32.5z"/>
+</vector>
+EOF
+cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@drawable/ic_bg"/>
+  <foreground android:drawable="@drawable/ic_fg"/>
+</adaptive-icon>
+EOF
+cat > app/src/main/java/ir/kb/VoiceActivity.kt <<'EOF'
+package ir.kb
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.widget.Toast
+
+class VoiceActivity : Activity() {
+    companion object {
+        var lang = "fa-IR"
+        var pending: String? = null
+    }
+
+    override fun onCreate(s: Bundle?) {
+        super.onCreate(s)
+        if (s != null) return
+        try {
+            startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang), 1)
+        } catch (e: Exception) {
+            Toast.makeText(this, "برای تایپ صوتی برنامه Google لازم است", Toast.LENGTH_LONG).show()
+            finish()
+        }
+    }
+
+    override fun onActivityResult(request: Int, result: Int, data: Intent?) {
+        super.onActivityResult(request, result, data)
+        pending = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        finish()
+    }
+}
+EOF
