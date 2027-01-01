@@ -20,7 +20,7 @@ android {
   namespace 'ir.kb'
   compileSdk 34
   signingConfigs { debug { storeFile file('kb.p12'); storeType 'pkcs12'; storePassword 'kbkbkb'; keyAlias 'kb'; keyPassword 'kbkbkb' } }
-  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '9.0' }
+  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '10.0' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = '17' }
 }
@@ -220,6 +220,11 @@ class KeyboardService : InputMethodService() {
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).addPrimaryClipChangedListener(clipListener)
     }
 
+    override fun onViewClicked(focusChanged: Boolean) {
+        super.onViewClicked(focusChanged)
+        js("window.tapField && tapField()")
+    }
+
     override fun onEvaluateFullscreenMode() = false
 
     private fun begin() {
@@ -247,7 +252,9 @@ class KeyboardService : InputMethodService() {
         fun say(text: String, lang: String) {
             web?.post {
                 val speak = {
-                    tts?.language = Locale.forLanguageTag(lang)
+                    val ok = tts?.setLanguage(Locale.forLanguageTag(lang)) ?: -2
+                    if (ok < 0) Toast.makeText(this@KeyboardService, "موتور گفتار گوشی این زبان را ندارد", Toast.LENGTH_LONG).show()
+                    else if (text.isBlank()) Toast.makeText(this@KeyboardService, "متنی برای خواندن نیست", Toast.LENGTH_SHORT).show()
                     tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kb")
                 }
                 if (tts == null) tts = TextToSpeech(this@KeyboardService) { if (it == TextToSpeech.SUCCESS) speak() }
@@ -316,6 +323,28 @@ class KeyboardService : InputMethodService() {
         }
 
         @JavascriptInterface
+        fun sticker(data: String) {
+            web?.post {
+                try {
+                    if (android.os.Build.VERSION.SDK_INT < 29) {
+                        Toast.makeText(this@KeyboardService, "به اندروید ۱۰ یا بالاتر نیاز دارد", Toast.LENGTH_LONG).show()
+                        return@post
+                    }
+                    val values = ContentValues()
+                    values.put(MediaStore.Images.Media.DISPLAY_NAME, "sticker-" + System.currentTimeMillis() + ".png")
+                    values.put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)!!
+                    contentResolver.openOutputStream(uri)!!.use { it.write(Base64.decode(data.substringAfter(","), Base64.DEFAULT)) }
+                    val info = android.view.inputmethod.InputContentInfo(uri, android.content.ClipDescription("sticker", arrayOf("image/png")))
+                    val sent = currentInputConnection?.commitContent(info, android.view.inputmethod.InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null) ?: false
+                    if (!sent) Toast.makeText(this@KeyboardService, "این برنامه دریافت مستقیم ندارد؛ در گالری ذخیره شد", Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this@KeyboardService, "ارسال نشد", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun save(data: String, name: String) {
             var message = "ذخیره نشد"
             try {
@@ -341,9 +370,9 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface
         fun state(): String {
             val ic = currentInputConnection
-            val before = ic?.getTextBeforeCursor(2000, 0)?.toString() ?: ""
+            val before = ic?.getTextBeforeCursor(100000, 0)?.toString() ?: ""
             val sel = ic?.getSelectedText(0)?.toString() ?: ""
-            val after = ic?.getTextAfterCursor(1000, 0)?.toString() ?: ""
+            val after = ic?.getTextAfterCursor(100000, 0)?.toString() ?: ""
             return JSONObject().put("v", before + sel + after)
                 .put("a", before.length).put("b", before.length + sel.length).toString()
         }
