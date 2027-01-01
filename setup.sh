@@ -20,7 +20,7 @@ android {
   namespace 'ir.kb'
   compileSdk 34
   signingConfigs { debug { storeFile file('kb.p12'); storeType 'pkcs12'; storePassword 'kbkbkb'; keyAlias 'kb'; keyPassword 'kbkbkb' } }
-  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '8.0' }
+  defaultConfig { applicationId 'ir.kb'; minSdk 26; targetSdk 34; versionCode 100 + ((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '9.0' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   kotlinOptions { jvmTarget = '17' }
 }
@@ -81,6 +81,11 @@ class MainActivity : Activity() {
         two.setOnClickListener { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() }
         val test = EditText(this)
         test.hint = "اینجا امتحان کنید"
+        val help = TextView(this)
+        help.text = "کیبورد هوشمند میثم\n\nابتدا دکمه ۱ و سپس دکمه ۲ را بزنید. تنظیمات از دکمه سه‌نقطه روی خود کیبورد باز می‌شود."
+        help.textSize = 16f
+        help.setPadding(0, 0, 0, 32)
+        box.addView(help)
         box.addView(one)
         box.addView(two)
         box.addView(test)
